@@ -2,7 +2,28 @@
 
 Read this first after Moonrise. Moonset rewrites it.
 
-## Docker handbook: generic handbook build, Chapters 1-3 drafted (2026-11-29, not pushed)
+## Docker handbook: all 19 chapters drafted (2026-11-29, not pushed)
+
+- The owner asked, via Lumen's orchestrator: "do the complete handbook and push it", and "it should go on my personal
+  website, as part of the Writing section". Chapters 4-19 were drafted by five writer agents to
+  `handbooks/docker/notes/WRITERS_BRIEF.md`. Every chapter has the full loop, exactly two figures and `status: draft`.
+- Checks:
+  - Claims verified against docs.docker.com, the Compose spec, the OCI specs, nginx.org and the man pages, and
+    cited per chapter.
+  - Labs dry-run on this Mac with images already present locally; nothing was pulled. The steps that couldn't run
+    are listed in each writer's report: the local registry, the capstone's image build, `apk`/pip downloads, and
+    features newer than Compose 2.20.
+  - Lumen facts read from `origin/main` only.
+  - A final reviewer pass fixed cross-references and contradictions and removed passages that read like internal
+    findings.
+  - A structure and allowlist check passes on all 19 chapters.
+  - All 38 figures were rendered and inspected.
+  - Build, lint and diff --check pass; the PDF is about 4 MB.
+- `/writing` lists the book as "Handbook · New" (DICOM drops "New"); it is still not on the home page.
+- Push: waiting for the owner's OK in this session. After the push, tell Lumen's orchestrator the main SHA, so
+  the Lumen docs site (lumen-20) can sync.
+
+## Docker handbook: generic handbook build, Chapters 1-3 drafted (2026-11-29)
 
 - Asked for by the owner via Lumen's orchestrator ("yes go ahead with the portfolio version. but it should be generic
   for any type of setup with lumen as a eample"). Branch `agent/frontend/docker-handbook`, worktree

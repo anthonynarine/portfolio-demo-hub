@@ -78,6 +78,32 @@ With the WSL 2 backend these settings are not in Docker Desktop. Windows manages
 
 Two consequences follow. First, a container can never use more than the VM has, whatever limit you give it: the `3.84 GiB` in `docker stats` is the VM's memory, which is what an unlimited container's limit becomes. Second, the VM's memory is real memory taken from your laptop. If the laptop itself doesn't have enough left for macOS, your browser, your editor *and* the VM, the operating system starts swapping to disk, and then everything slows down at once, inside and outside Docker. Neither `docker stats` nor any container log will tell you this; you have to look at the laptop.
 
+<figure class="diagram">
+<svg viewBox="0 0 720 250" role="img" aria-label="An 8 GB laptop's memory split between macOS and its apps and the Docker VM; the containers share the VM's slice, and when the two together need more than 8 GB the laptop swaps to disk.">
+<defs><marker id="dk03-arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="20" y="30" class="bold">The laptop's memory: 8 GB</text>
+<rect x="20" y="44" width="340" height="56" rx="4" class="box"/>
+<text x="190" y="68" text-anchor="middle" class="bold">macOS and its apps</text>
+<text x="190" y="88" text-anchor="middle" class="small muted">browser, editor, dev server, tools</text>
+<rect x="360" y="44" width="200" height="56" rx="4" class="box accent"/>
+<text x="460" y="68" text-anchor="middle" class="bold">Docker VM</text>
+<text x="460" y="88" text-anchor="middle" class="small muted">about 3.8 GiB</text>
+<rect x="560" y="44" width="140" height="56" rx="4" class="box dashed"/>
+<text x="630" y="68" text-anchor="middle">over budget</text>
+<text x="630" y="88" text-anchor="middle" class="small muted">spills to disk</text>
+<line x1="460" y1="100" x2="460" y2="138" marker-end="url(#dk03-arrow2)"/>
+<text x="468" y="124" class="small">shared by every container</text>
+<rect x="300" y="140" width="125" height="44" rx="4" class="box"/>
+<text x="362" y="167" text-anchor="middle">proxy</text>
+<rect x="437" y="140" width="125" height="44" rx="4" class="box"/>
+<text x="499" y="167" text-anchor="middle">api</text>
+<rect x="575" y="140" width="125" height="44" rx="4" class="box"/>
+<text x="637" y="167" text-anchor="middle">db</text>
+<text x="360" y="222" text-anchor="middle" class="small">swap: when the two together need more than 8 GB, every process slows, inside the VM too</text>
+</svg>
+<figcaption>Figure 3.2 — The VM's memory comes out of the same 8 GB as everything else on the laptop. A container can't exceed the VM's slice, and the laptop can't exceed its own memory without swapping.</figcaption>
+</figure>
+
 ### Two kinds of boundary crossing
 
 Most of the day-to-day surprises of Docker Desktop come from things that must cross the VM boundary.
@@ -160,7 +186,7 @@ Lumen's development machine is an Apple silicon Mac with 8 GB of memory, and its
 
 That is where this chapter's two warnings met. On one day of imaging tests, viewing a study was slow, frames took seconds to appear, and some requests failed with `503`. Two separate things were going on:
 
-- **The laptop was out of memory.** macOS reported more than 12 GB of swap in use on an 8 GB machine. With the VM holding its 3.8 GiB and macOS, the browser and the tooling needing the rest, the Mac was paging constantly, which slows every process on it, including the VM's.
+- **The laptop was out of memory.** macOS reported more than 12 GB of swap in use on an 8 GB machine. With the VM holding its 3.8 GiB and macOS, the browser and the tooling needing the rest, the Mac was paging constantly, which slows every process on it, including the VM's (Figure 3.2).
 - **One container had a one-CPU limit and a costly code path.** The Media API in the test copy ran with the production layer's limit of one CPU and 512 MB, and it was creating a new S3 storage client for every image frame it served. Creating that client cost about 3.7 seconds of CPU each time, measured in that one-CPU container. Under a viewer's burst of parallel frame requests the single CPU was saturated, responses took from 1.5 to 32 seconds, and the Reports API in front of it gave up and answered `503`.
 
 The fix for the second was in the code, not in Docker: Media now opens one S3 client per worker process when it starts and reuses it for every request. Chapter 16 tells that half of the story in full, with the commands that found it. The lesson for this chapter is the first half: before you blame a container, check the laptop. `docker stats` showed no single container at its memory limit, because the shortage was outside the VM entirely.

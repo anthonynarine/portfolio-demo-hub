@@ -9,7 +9,7 @@ import { writing, type WritingLink } from "../data/writing";
 
 const PAGE_TITLE = "Writing | Anthony Narine";
 const PAGE_DESCRIPTION =
-  "Free engineering handbooks by Anthony Narine: DICOM and HIPAA for medical application developers, and a working reference for production Django and React systems.";
+  "Free engineering handbooks by Anthony Narine: Docker and Compose for application developers, DICOM and HIPAA for medical application developers, and a working reference for production Django and React systems.";
 
 function useDocumentMeta() {
   useEffect(() => {

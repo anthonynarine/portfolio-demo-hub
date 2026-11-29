@@ -20,18 +20,18 @@ const hipaaChapterCount = hipaaContents.reduce((total, part) => total + part.cha
 /** Everything on the /writing page, newest first. */
 export const writing: WritingEntry[] = [
   {
-    kicker: "Handbook · In progress",
+    kicker: "Handbook · New",
     title: dockerHandbook.title,
     summary:
       "What a container really is, how images and the build cache work, and how Compose runs a web UI, an API, a database, object storage, a cache and a reverse proxy as one system you can rebuild from scratch.",
-    detail: `${dockerChapterCount} chapters planned · labs with pinned images and workbook answers · ${dockerHandbook.edition.toLowerCase()}`,
+    detail: `${dockerChapterCount} chapters · diagrams, labs and workbook answers · ${dockerHandbook.edition.toLowerCase()}`,
     links: [
       { label: "Read online", href: dockerHandbook.basePath },
       { label: "PDF", href: dockerHandbook.pdf, download: true },
     ],
   },
   {
-    kicker: "Handbook · New",
+    kicker: "Handbook",
     title: dicomHandbook.title,
     summary:
       "What happens on the network when a technologist presses End Exam, and how to build a system that receives those images safely: associations and tags, worklists, security, gateways, DICOMweb and quality assurance.",
