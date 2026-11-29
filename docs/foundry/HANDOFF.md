@@ -2,6 +2,40 @@
 
 Read this first after Moonrise. Moonset rewrites it.
 
+## Docker handbook: generic handbook build, Chapters 1-3 drafted (2026-11-29, not pushed)
+
+- Asked for by the owner via Lumen's orchestrator ("yes go ahead with the portfolio version. but it should be generic
+  for any type of setup with lumen as a eample"). Branch `agent/frontend/docker-handbook`, worktree
+  `../portfolio-docker`, from `origin/main` `f2a03f7`. Not pushed or merged: that needs the owner's OK.
+- **One handbook build for every book.** `scripts/build-handbook.mjs <slug>` replaces `build-dicom-handbook.mjs`
+  (`npm run build:dicom`, `npm run build:docker`); the cover mark, front-matter disclaimer and draft notice moved
+  into each `book.json`. The DICOM book's generated HTML is unchanged except for the disclaimer's line wrapping
+  (old and new script output compared).
+- **One landing page and one chapter page for every book.** `src/pages/BookPage.tsx` and `BookChapterPage.tsx`
+  (renamed from the DICOM pages) take a `Book` config (`src/data/books.ts`). Each book's config lives in
+  `src/data/dicomHandbook.ts` or `src/data/dockerHandbook.ts`, and its chapters come from `createChapterSource()`
+  (`src/data/handbookChapters.ts`, which replaces `dicomChapters.ts`). `src/main.tsx` routes `/<book>` and
+  `/<book>/N`. `.dicom-prose` is now `.handbook-prose`. The DICOM copy is carried over word for word.
+- **`handbooks/docker/`** holds:
+  - `book.json` and `contents.md` (6 parts plus a capstone, 19 chapters)
+  - a README and the print CSS
+  - `WRITERS_BRIEF.md`: the chapter loop (What you see, Under the hood, Lab, In Lumen, How it fails, Evidence,
+    Workbook, Answers, Sources), `dkNN-` marker ids, and the Lumen docs site's allowlist
+
+  Chapters 1-3 are written, `status: draft`; the owner reads them before the rest are written. `/writing` lists
+  the book; the home page doesn't yet.
+- **One source, two sites.** The Lumen docs session (lumen-20) syncs `handbooks/docker/content/chapters/*.md` from
+  portfolio `main` into the Lumen docs site, using frontmatter `number`, `slug`, `title`, `objective`, `status`.
+  Chapter 1 passed its allowlist and secret scan. Nothing appears on the docs site until this branch is merged.
+- Checks:
+  - Build, lint and `git diff --check` pass, and the PDF builds.
+  - Claims checked against docs.docker.com, the OCI specs and man7, cited per chapter.
+  - Lab commands dry-run on this Mac's Docker Desktop (engine 24.0.5).
+  - /docker, /docker/1, /docker/3 and /dicom viewed in headless Chrome, in dark and light.
+- Not done:
+  - A real phone-width view: headless Chrome stops at about 500px, and the 390px iframes rendered blank.
+  - Rendering the PDF's pages, since poppler isn't installed.
+
 ## DICOM handbook: interactive whole-system figure in Chapter 21 (2026-11-20, released)
 
 - New Figure 21.1 at the start of Chapter 21's "On the wire": the whole planned architecture (EHR, interface engine,
