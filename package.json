@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "build:dicom": "node scripts/build-dicom-handbook.mjs"
+    "build:dicom": "node scripts/build-handbook.mjs dicom",
+    "build:docker": "node scripts/build-handbook.mjs docker"
   },
   "dependencies": {
     "lucide-react": "^0.562.0",

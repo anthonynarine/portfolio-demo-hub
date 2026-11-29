@@ -23,7 +23,7 @@ npm run build:dicom   # handbooks/dicom/dist/book.html and public/DICOM-for-Medi
 - `notes/WRITERS_BRIEF.md`: chapter format, accuracy and public-safety rules, and how to draw diagrams.
   `status: draft` prints a draft notice on the chapter.
 - `styles/book.css`: the print design (matches the HIPAA handbook).
-- `scripts/build-dicom-handbook.mjs` (at the site root): Markdown to HTML to PDF.
+- `scripts/build-handbook.mjs dicom` (at the site root): Markdown to HTML to PDF.
 
 When a chapter is added, rebuild the PDF; the site picks the file up by itself.
 

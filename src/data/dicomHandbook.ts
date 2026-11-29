@@ -1,44 +1,11 @@
 // # Filename: src/data/dicomHandbook.ts
 
-/** The DICOM handbook's source is in handbooks/dicom; `npm run build:dicom` writes the PDF served here. */
-export const dicomHandbook = {
-  title: "DICOM for Medical Application Developers",
-  strapline: "Network · Data · Security · Cloud · Integration · Quality assurance",
-  edition: "First draft",
-  date: "November 2026",
-  pdf: "/DICOM-for-Medical-Application-Developers.pdf",
-};
-
-/** The five questions the book promises you can answer by the end. */
-export const dicomPromiseQuestions = [
-  "Who is calling whom?",
-  "What is being sent, and in what form?",
-  "How does each image find its patient and exam?",
-  "Who is allowed to send, and how do we know?",
-  "What evidence proves an image landed where it belongs?",
-];
-
-/** The recurring loop every chapter runs the reader through. */
-export const dicomChapterLoop = [
-  "At the machine",
-  "On the wire",
-  "Lab",
-  "In Lumen",
-  "How it fails",
-  "Evidence",
-];
-
-export type DicomChapter = { title: string };
-
-export type DicomPart = {
-  numeral: string;
-  title: string;
-  chapters: DicomChapter[];
-};
+import { chapterCount, type Book, type BookPart } from "./books";
+import { createChapterSource } from "./handbookChapters";
 
 /** Planned titles. Keep in step with handbooks/dicom/content/contents.md; which chapters are written comes from the
- * Markdown files themselves (src/data/dicomChapters.ts). */
-export const dicomContents: DicomPart[] = [
+ * Markdown files themselves. */
+const dicomContents: BookPart[] = [
   {
     numeral: "I",
     title: "From the tech's chair",
@@ -116,16 +83,50 @@ export const dicomContents: DicomPart[] = [
   },
 ];
 
-/** Chapters are numbered continuously across parts; precompute each part's first chapter number. */
-export const numberedDicomContents = dicomContents.map((part, index) => ({
-  ...part,
-  firstChapter:
-    dicomContents.slice(0, index).reduce((total, previous) => total + previous.chapters.length, 0) + 1,
-}));
+/** The DICOM handbook's source is in handbooks/dicom; `npm run build:dicom` writes the PDF served here. */
+export const dicomHandbook: Book = {
+  basePath: "/dicom",
+  title: "DICOM for Medical Application Developers",
+  pageTitle: "DICOM for Medical Application Developers | Anthony Narine",
+  pageDescription:
+    "A free engineering handbook and workbook on DICOM for developers, written in the open: Application Entities, associations, tags, worklists, gateways, DICOMweb, and the evidence that images land where they belong.",
+  intro:
+    "For 17 years I pressed End Exam and the images just appeared in PACS. Now I am building the system on the other end of that button. This book is everything you need to know about DICOM to do the same: the network, the data, security, the cloud, and quality assurance, with a lab in every chapter you can run on a laptop.",
+  strapline: "Network · Data · Security · Cloud · Integration · Quality assurance",
+  edition: "First draft",
+  date: "November 2026",
+  pdf: "/DICOM-for-Medical-Application-Developers.pdf",
+  promise: {
+    heading: "Five questions you should be able to answer about any imaging integration.",
+    questions: [
+      "Who is calling whom?",
+      "What is being sent, and in what form?",
+      "How does each image find its patient and exam?",
+      "Who is allowed to send, and how do we know?",
+      "What evidence proves an image landed where it belongs?",
+    ],
+  },
+  loop: ["At the machine", "On the wire", "Lab", "In Lumen", "How it fails", "Evidence"],
+  method:
+    "It starts where a technologist stands, at the machine, then follows the same moment onto the network. Every chapter has a lab you can run without a scanner, and ends with what can go wrong and how you would prove it works.",
+  contentsHeading: "Seven parts and a capstone, twenty-nine chapters.",
+  contentsBlurb:
+    "Every written chapter can be read here or in the PDF. Lumen, a vascular ultrasound reporting platform, is the running case study: the book ends by bringing a study from the machine into a signed report. Part VII is quality assurance: how you prove the integration is correct before go-live and keep it correct after. Every example uses synthetic data.",
+  contents: dicomContents,
+  caveats: [
+    "This is an educational engineering handbook, published as a first draft that is still being reviewed. It is not a substitute for the DICOM Standard, a vendor's DICOM Conformance Statement, or your organization's PACS, biomedical engineering, and security teams. The DICOM Standard (NEMA PS3) controls wherever this book conflicts with it.",
+    "Technical claims are checked against the current edition of the standard and cited at the end of each chapter. Every image and example is synthetic; no patient data appears anywhere.",
+  ],
+  companion: { title: "HIPAA for Medical Application Developers", href: "/hipaa" },
+  closing: {
+    heading: "Read it, then run the labs.",
+    text: "Every chapter ends with workbook questions and answers. If you work with imaging networks and a chapter gets something wrong, I would genuinely like to hear about it.",
+  },
+  draftNotice: "Draft: this chapter is still being reviewed. The DICOM Standard controls wherever it disagrees.",
+  chapters: createChapterSource(
+    "/dicom",
+    import.meta.glob<string>("../../handbooks/dicom/content/chapters/*.md", { query: "?raw", import: "default" }),
+  ),
+};
 
-export const dicomChapterCount = dicomContents.reduce((total, part) => total + part.chapters.length, 0);
-
-const titles = dicomContents.flatMap((part) => part.chapters.map((chapter) => chapter.title));
-
-/** The planned title of chapter `number` (1-based), or "" if there is none. */
-export const dicomChapterTitle = (number: number) => titles[number - 1] ?? "";
+export const dicomChapterCount = chapterCount(dicomHandbook);

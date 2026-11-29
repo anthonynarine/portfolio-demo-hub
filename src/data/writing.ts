@@ -1,6 +1,7 @@
 // # Filename: src/data/writing.ts
 
 import { dicomChapterCount, dicomHandbook } from "./dicomHandbook";
+import { dockerChapterCount, dockerHandbook } from "./dockerHandbook";
 import { contents as hipaaContents, handbook as hipaaHandbook } from "./handbook";
 import { profileLinks } from "./projects";
 
@@ -18,6 +19,17 @@ const hipaaChapterCount = hipaaContents.reduce((total, part) => total + part.cha
 
 /** Everything on the /writing page, newest first. */
 export const writing: WritingEntry[] = [
+  {
+    kicker: "Handbook · In progress",
+    title: dockerHandbook.title,
+    summary:
+      "What a container really is, how images and the build cache work, and how Compose runs a web UI, an API, a database, object storage, a cache and a reverse proxy as one system you can rebuild from scratch.",
+    detail: `${dockerChapterCount} chapters planned · labs with pinned images and workbook answers · ${dockerHandbook.edition.toLowerCase()}`,
+    links: [
+      { label: "Read online", href: dockerHandbook.basePath },
+      { label: "PDF", href: dockerHandbook.pdf, download: true },
+    ],
+  },
   {
     kicker: "Handbook · New",
     title: dicomHandbook.title,

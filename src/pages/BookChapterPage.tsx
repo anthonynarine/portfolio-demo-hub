@@ -1,37 +1,37 @@
-// # Filename: src/pages/DicomChapterPage.tsx
+// # Filename: src/pages/BookChapterPage.tsx
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { marked } from "marked";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Footer } from "../components/Footer";
 import { ThemeToggle } from "../components/ThemeToggle";
-import { chapterPath, isChapterWritten, loadChapter, type LoadedChapter } from "../data/dicomChapters";
-import { dicomChapterTitle, dicomHandbook } from "../data/dicomHandbook";
+import { chapterTitle, type Book } from "../data/books";
+import type { LoadedChapter } from "../data/handbookChapters";
 
-type Props = { number: number };
+type Props = { book: Book; number: number };
 
 type State = { status: "loading" } | { status: "missing" } | { status: "ready"; chapter: LoadedChapter };
 
-function useChapter(number: number): State {
+function useChapter(book: Book, number: number): State {
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
     let cancelled = false;
-    loadChapter(number).then((chapter) => {
+    book.chapters.loadChapter(number).then((chapter) => {
       if (!cancelled) setState(chapter ? { status: "ready", chapter } : { status: "missing" });
     });
     return () => {
       cancelled = true;
     };
-  }, [number]);
+  }, [book, number]);
 
   return state;
 }
 
 /** The nearest written chapter before or after this one, for the footer navigation. */
-function neighbour(number: number, step: -1 | 1) {
+function neighbour(book: Book, number: number, step: -1 | 1) {
   for (let candidate = number + step; candidate >= 1 && candidate <= 99; candidate += step) {
-    if (isChapterWritten(candidate)) return candidate;
+    if (book.chapters.isChapterWritten(candidate)) return candidate;
   }
   return null;
 }
@@ -102,15 +102,16 @@ function enhanceFigures(root: HTMLElement) {
   return () => cleanups.forEach((cleanup) => cleanup());
 }
 
-export default function DicomChapterPage({ number }: Props) {
-  const state = useChapter(number);
-  const title = state.status === "ready" ? state.chapter.title : dicomChapterTitle(number);
+export default function BookChapterPage({ book, number }: Props) {
+  const state = useChapter(book, number);
+  const title = state.status === "ready" ? state.chapter.title : chapterTitle(book, number);
+  const { chapterPath } = book.chapters;
 
   useEffect(() => {
     document.title = title
-      ? `${number}. ${title} | ${dicomHandbook.title}`
-      : `${dicomHandbook.title} | Anthony Narine`;
-  }, [number, title]);
+      ? `${number}. ${title} | ${book.title}`
+      : `${book.title} | Anthony Narine`;
+  }, [book, number, title]);
 
   const html = useMemo(() => (state.status === "ready" ? renderChapter(state.chapter.markdown) : ""), [state]);
   const articleRef = useRef<HTMLElement>(null);
@@ -120,19 +121,19 @@ export default function DicomChapterPage({ number }: Props) {
     return enhanceFigures(articleRef.current);
   }, [html]);
 
-  const previous = neighbour(number, -1);
-  const next = neighbour(number, 1);
+  const previous = neighbour(book, number, -1);
+  const next = neighbour(book, number, 1);
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-neutral-950 cloudy:bg-[#D7DDE1] dark:bg-neutral-950 rainy:bg-[#0F1113] thunderstorm:bg-[#2D333B] dark:text-neutral-50">
       <header className="mx-auto max-w-3xl px-5 pt-10 sm:px-8">
         <div className="relative z-40 flex flex-wrap items-center justify-between gap-4">
           <a
-            href="/dicom"
+            href={book.basePath}
             className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-neutral-600 transition hover:gap-3 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-50"
           >
             <ArrowLeft size={15} className="shrink-0" />
-            <span className="truncate">{dicomHandbook.title}</span>
+            <span className="truncate">{book.title}</span>
           </a>
           <ThemeToggle />
         </div>
@@ -163,7 +164,7 @@ export default function DicomChapterPage({ number }: Props) {
 
         {state.status === "ready" && state.chapter.draft ? (
           <p className="mt-8 border border-dashed border-[#1f5f7a] px-4 py-3 text-sm text-[#1f5f7a] dark:border-[#7fb8cf] dark:text-[#7fb8cf]">
-            Draft: this chapter is still being reviewed. The DICOM Standard controls wherever it disagrees.
+            {book.draftNotice}
           </p>
         ) : null}
       </header>
@@ -176,13 +177,13 @@ export default function DicomChapterPage({ number }: Props) {
         {state.status === "missing" ? (
           <div className="py-16 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
             <p>This chapter has not been written yet.</p>
-            <a href="/dicom" className="mt-4 inline-block border-b border-neutral-400 font-semibold text-neutral-900 dark:text-neutral-100">
+            <a href={book.basePath} className="mt-4 inline-block border-b border-neutral-400 font-semibold text-neutral-900 dark:text-neutral-100">
               Back to the contents
             </a>
           </div>
         ) : null}
 
-        {state.status === "ready" ? <article ref={articleRef} className="dicom-prose" dangerouslySetInnerHTML={{ __html: html }} /> : null}
+        {state.status === "ready" ? <article ref={articleRef} className="handbook-prose" dangerouslySetInnerHTML={{ __html: html }} /> : null}
 
         {state.status !== "loading" ? (
           <nav className="mt-16 grid gap-4 border-t border-neutral-200 pt-8 dark:border-neutral-800 sm:grid-cols-2">
@@ -192,7 +193,7 @@ export default function DicomChapterPage({ number }: Props) {
                   <ArrowLeft size={13} /> Chapter {previous}
                 </span>
                 <span className="mt-1 block text-sm font-medium text-neutral-800 group-hover:underline dark:text-neutral-200">
-                  {dicomChapterTitle(previous)}
+                  {chapterTitle(book, previous)}
                 </span>
               </a>
             ) : (
@@ -204,7 +205,7 @@ export default function DicomChapterPage({ number }: Props) {
                   Chapter {next} <ArrowRight size={13} />
                 </span>
                 <span className="mt-1 block text-sm font-medium text-neutral-800 group-hover:underline dark:text-neutral-200">
-                  {dicomChapterTitle(next)}
+                  {chapterTitle(book, next)}
                 </span>
               </a>
             ) : null}

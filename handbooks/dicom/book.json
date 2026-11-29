@@ -6,6 +6,7 @@
   "edition": "Developer learning edition",
   "date": "Draft · November 2026",
   "pdf": "DICOM-for-Medical-Application-Developers.pdf",
+  "mark": "DCM",
   "themes": [
     "Network",
     "Data",
@@ -21,5 +22,7 @@
     "How it fails",
     "Evidence"
   ],
-  "promise": "By the end, you should be able to look at any imaging integration and answer five questions: Who is calling whom? What is being sent, and in what form? How does each image find its patient and exam? Who is allowed to send, and how do we know? What evidence proves an image landed where it belongs?"
+  "promise": "By the end, you should be able to look at any imaging integration and answer five questions: Who is calling whom? What is being sent, and in what form? How does each image find its patient and exam? Who is allowed to send, and how do we know? What evidence proves an image landed where it belongs?",
+  "disclaimer": "This book is an educational engineering handbook. It is not a substitute for the DICOM Standard, a vendor's DICOM Conformance Statement, or your organization's PACS, biomedical engineering, and security teams. The DICOM Standard (NEMA PS3) controls wherever this book conflicts with it. Every image in this book is synthetic; no patient data appears anywhere.",
+  "draftNotice": "Draft: this chapter is still being reviewed. The DICOM Standard controls wherever it disagrees."
 }

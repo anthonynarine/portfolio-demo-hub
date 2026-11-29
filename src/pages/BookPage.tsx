@@ -1,4 +1,6 @@
-// # Filename: src/pages/DicomHandbookPage.tsx
+// # Filename: src/pages/BookPage.tsx
+
+// The landing page for one handbook (/dicom, /docker): intro, promise, method, contents, caveats and the PDF.
 
 import { useEffect } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Download } from "lucide-react";
@@ -6,23 +8,11 @@ import { EmailCopy } from "../components/EmailCopy";
 import { Footer } from "../components/Footer";
 import { Reveal } from "../components/Reveal";
 import { ThemeToggle } from "../components/ThemeToggle";
-import { chapterPath, isChapterWritten, writtenChapterNumbers } from "../data/dicomChapters";
-import {
-  dicomChapterCount,
-  dicomChapterLoop,
-  dicomHandbook,
-  dicomPromiseQuestions,
-  numberedDicomContents,
-} from "../data/dicomHandbook";
-import { profileLinks } from "../data/projects";
+import { chapterCount, numberedContents, type Book } from "../data/books";
 
-const PAGE_TITLE = "DICOM for Medical Application Developers | Anthony Narine";
-const PAGE_DESCRIPTION =
-  "A free engineering handbook and workbook on DICOM for developers, written in the open: Application Entities, associations, tags, worklists, gateways, DICOMweb, and the evidence that images land where they belong.";
-
-function useDocumentMeta() {
+function useDocumentMeta(book: Book) {
   useEffect(() => {
-    document.title = PAGE_TITLE;
+    document.title = book.pageTitle;
 
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) {
@@ -30,12 +20,13 @@ function useDocumentMeta() {
       meta.setAttribute("name", "description");
       document.head.appendChild(meta);
     }
-    meta.setAttribute("content", PAGE_DESCRIPTION);
-  }, []);
+    meta.setAttribute("content", book.pageDescription);
+  }, [book]);
 }
 
-export default function DicomHandbookPage() {
-  useDocumentMeta();
+export default function BookPage({ book }: { book: Book }) {
+  useDocumentMeta(book);
+  const { chapterPath, isChapterWritten, writtenChapterNumbers } = book.chapters;
   const writtenCount = writtenChapterNumbers.length;
   const firstChapter = writtenChapterNumbers[0];
 
@@ -66,18 +57,15 @@ export default function DicomHandbookPage() {
           </p>
 
           <h1 className="font-display animate-fade-up mt-6 max-w-2xl text-5xl font-medium leading-[1.04] tracking-tight text-neutral-950 [animation-delay:90ms] dark:text-neutral-50 sm:text-6xl">
-            {dicomHandbook.title}
+            {book.title}
           </h1>
 
           <p className="animate-fade-up mt-7 max-w-xl text-lg leading-relaxed text-neutral-600 [animation-delay:180ms] dark:text-neutral-400">
-            For 17 years I pressed End Exam and the images just appeared in PACS. Now I am building
-            the system on the other end of that button. This book is everything you need to know about
-            DICOM to do the same: the network, the data, security, the cloud, and quality assurance,
-            with a lab in every chapter you can run on a laptop.
+            {book.intro}
           </p>
 
           <p className="animate-fade-up mt-5 text-sm text-neutral-500 [animation-delay:180ms] dark:text-neutral-400">
-            {dicomHandbook.strapline}
+            {book.strapline}
           </p>
 
           <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-x-5 gap-y-4 [animation-delay:270ms]">
@@ -91,7 +79,7 @@ export default function DicomHandbookPage() {
               </a>
             ) : null}
             <a
-              href={dicomHandbook.pdf}
+              href={book.pdf}
               download
               className="inline-flex items-center justify-center gap-2 border border-neutral-400 px-5 py-3.5 text-sm font-semibold text-neutral-900 transition hover:border-neutral-900 dark:border-neutral-600 dark:text-neutral-100 dark:hover:border-neutral-50"
             >
@@ -100,7 +88,7 @@ export default function DicomHandbookPage() {
             </a>
           </div>
           <p className="animate-fade-up mt-5 text-sm text-neutral-500 [animation-delay:270ms] dark:text-neutral-400">
-            {dicomHandbook.edition} · {writtenCount} of {dicomChapterCount} chapters written · {dicomHandbook.date}
+            {book.edition} · {writtenCount} of {chapterCount(book)} chapters written · {book.date}
           </p>
         </div>
       </header>
@@ -113,12 +101,12 @@ export default function DicomHandbookPage() {
                 The promise
               </p>
               <h2 className="font-display mt-4 text-3xl font-medium leading-tight tracking-tight text-neutral-950 dark:text-neutral-50 sm:text-4xl">
-                Five questions you should be able to answer about any imaging integration.
+                {book.promise.heading}
               </h2>
             </div>
 
             <ol className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
-              {dicomPromiseQuestions.map((question, index) => (
+              {book.promise.questions.map((question, index) => (
                 <li
                   key={question}
                   className="flex gap-4 py-4 text-base font-medium text-neutral-800 dark:text-neutral-200"
@@ -142,18 +130,16 @@ export default function DicomHandbookPage() {
               Every chapter runs the same loop.
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
-              It starts where a technologist stands, at the machine, then follows the same moment onto
-              the network. Every chapter has a lab you can run without a scanner, and ends with what can
-              go wrong and how you would prove it works.
+              {book.method}
             </p>
 
             <ol className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-3">
-              {dicomChapterLoop.map((step, index) => (
+              {book.loop.map((step, index) => (
                 <li key={step} className="flex items-center gap-3">
                   <span className="border border-neutral-300 px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-800 dark:border-neutral-700 dark:text-neutral-200">
                     {step}
                   </span>
-                  {index < dicomChapterLoop.length - 1 ? (
+                  {index < book.loop.length - 1 ? (
                     <span aria-hidden="true" className="text-neutral-400 dark:text-neutral-600">
                       &rarr;
                     </span>
@@ -170,17 +156,15 @@ export default function DicomHandbookPage() {
               Contents
             </p>
             <h2 className="font-display mt-3 text-4xl font-medium tracking-tight text-neutral-950 dark:text-neutral-50 sm:text-5xl">
-              Seven parts and a capstone, twenty-nine chapters.
+              {book.contentsHeading}
             </h2>
             <p className="mt-5 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-              Every written chapter can be read here or in the PDF. Lumen, a vascular ultrasound reporting platform,
-              is the running case study: the book ends by bringing a study from the machine into a
-              signed report. Part VII is quality assurance: how you prove the integration is correct before go-live and keep it correct after. Every example uses synthetic data.
+              {book.contentsBlurb}
             </p>
           </Reveal>
 
           <div className="mt-12 space-y-12">
-            {numberedDicomContents.map((part) => (
+            {numberedContents(book).map((part) => (
               <Reveal key={part.title}>
                 <div className="grid gap-y-5 sm:grid-cols-[3rem_1fr] sm:gap-x-8">
                   <div aria-hidden="true" className="hidden sm:block">
@@ -244,29 +228,22 @@ export default function DicomHandbookPage() {
               Before you rely on it
             </p>
             <div className="mt-6 space-y-5 border-l-2 border-neutral-300 pl-5 text-sm leading-relaxed text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-              <p>
-                This is an educational engineering handbook, published as a first draft that is still
-                being reviewed. It is not a substitute
-                for the DICOM Standard, a vendor&apos;s DICOM Conformance Statement, or your
-                organization&apos;s PACS, biomedical engineering, and security teams. The DICOM
-                Standard (NEMA PS3) controls wherever this book conflicts with it.
-              </p>
-              <p>
-                Technical claims are checked against the current edition of the standard and cited at
-                the end of each chapter. Every image and example is synthetic; no patient data appears
-                anywhere.
-              </p>
-              <p>
-                It is the companion to{" "}
-                <a
-                  href={profileLinks.handbook}
-                  className="inline-flex items-center gap-1 border-b border-neutral-400 font-medium text-neutral-900 transition hover:border-neutral-900 dark:border-neutral-600 dark:text-neutral-100 dark:hover:border-neutral-50"
-                >
-                  HIPAA for Medical Application Developers
-                  <ArrowUpRight size={13} />
-                </a>
-                .
-              </p>
+              {book.caveats.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              {book.companion ? (
+                <p>
+                  It is the companion to{" "}
+                  <a
+                    href={book.companion.href}
+                    className="inline-flex items-center gap-1 border-b border-neutral-400 font-medium text-neutral-900 transition hover:border-neutral-900 dark:border-neutral-600 dark:text-neutral-100 dark:hover:border-neutral-50"
+                  >
+                    {book.companion.title}
+                    <ArrowUpRight size={13} />
+                  </a>
+                  .
+                </p>
+              ) : null}
             </div>
           </Reveal>
         </section>
@@ -278,17 +255,16 @@ export default function DicomHandbookPage() {
                 Free · No sign-up
               </p>
               <h2 className="font-display mt-4 max-w-md text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
-                Read it, then run the labs.
+                {book.closing.heading}
               </h2>
               <p className="mt-5 max-w-md text-sm leading-relaxed text-neutral-400 dark:text-neutral-600">
-                Every chapter ends with workbook questions and answers. If you work with imaging
-                networks and a chapter gets something wrong, I would genuinely like to hear about it.
+                {book.closing.text}
               </p>
             </div>
 
             <div className="flex shrink-0 flex-col gap-4">
               <a
-                href={dicomHandbook.pdf}
+                href={book.pdf}
                 download
                 className="inline-flex items-center justify-center gap-2 bg-white px-6 py-3.5 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-200 dark:bg-neutral-950 dark:text-neutral-50 dark:hover:bg-neutral-800"
               >

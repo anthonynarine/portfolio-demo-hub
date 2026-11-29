@@ -1,20 +1,23 @@
-// Build the DICOM handbook: handbooks/dicom (book.json + Markdown chapters) -> handbooks/dicom/dist/book.html
-// -> public/<pdf> via headless Chrome. The /dicom page serves that PDF.
+// Build one handbook: handbooks/<slug> (book.json + Markdown chapters) -> handbooks/<slug>/dist/book.html
+// -> public/<pdf> via headless Chrome. The site's /<slug> page serves that PDF.
 //
-//   npm run build:dicom
+//   node scripts/build-handbook.mjs <slug>      (npm run build:dicom, npm run build:docker)
 //
 // CHROME_PATH overrides the browser (default: Google Chrome on macOS). Fonts load from Google Fonts,
 // so building needs a network connection.
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { marked } from "marked";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..");
-const root = join(site, "handbooks", "dicom");
+const slug = process.argv[2];
+if (!slug || !/^[a-z0-9-]+$/.test(slug)) throw new Error("Usage: node scripts/build-handbook.mjs <slug>");
+const root = join(site, "handbooks", slug);
+if (!existsSync(join(root, "book.json"))) throw new Error(`No handbooks/${slug}/book.json`);
 const read = (path) => readFileSync(join(root, path), "utf8");
 const book = JSON.parse(read("book.json"));
 
@@ -35,6 +38,7 @@ function parseChapter(source) {
 
 /** "DICOM for Medical Application Developers" -> serif title with the middle words italic. */
 function coverTitle(title) {
+  if (!title.includes(" for ")) return escape(title);
   const [first, ...rest] = title.split(" for ");
   const words = rest.join(" for ").split(" ");
   const last = words.pop();
@@ -46,7 +50,7 @@ const cover = `
   <div class="label">${escape(book.kicker)}</div>
   <h1>${coverTitle(book.title)}</h1>
   <p class="strap">${escape(book.strapline)}</p>
-  <div class="mark" aria-hidden="true">DCM</div>
+  <div class="mark" aria-hidden="true">${escape(book.mark)}</div>
   <div class="themes label">${book.themes.map((t) => `<span>${escape(t)}</span>`).join("")}</div>
   <div class="author">${escape(book.author)}</div>
   <div class="edition label">${escape(book.edition)} · ${escape(book.date)}</div>
@@ -56,10 +60,7 @@ const front = `
 <section class="front">
   <h2>${escape(book.title)}</h2>
   <p><strong>Copyright © 2026 ${escape(book.author)}. All rights reserved.</strong><br>${escape(book.edition)}.</p>
-  <p>This book is an educational engineering handbook. It is not a substitute for the DICOM Standard, a vendor's
-  DICOM Conformance Statement, or your organization's PACS, biomedical engineering, and security teams. The DICOM
-  Standard (NEMA PS3) controls wherever this book conflicts with it. Every image in this book is synthetic; no
-  patient data appears anywhere.</p>
+  <p>${escape(book.disclaimer)}</p>
   <div class="promise">
     <div class="label">The engineering promise of this book</div>
     <p>${escape(book.promise)}</p>
@@ -86,7 +87,7 @@ const chapters = chapterFiles
     const numeral = String(meta.number).padStart(2, "0");
     const draft =
       meta.status === "draft"
-        ? `<div class="draft">Draft: this chapter is still being reviewed. The DICOM Standard controls wherever it disagrees.</div>`
+        ? `<div class="draft">${escape(book.draftNotice)}</div>`
         : "";
     return `
 <section class="chapter">

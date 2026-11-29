@@ -1,0 +1,28 @@
+{
+  "title": "Docker and Compose for Application Developers",
+  "kicker": "A practical engineering handbook & workbook",
+  "strapline": "From one container to a whole system: images, layers, Compose, networks, volumes, start-up order, and the evidence that a stack rebuilds from scratch.",
+  "author": "Anthony Narine",
+  "edition": "Developer learning edition",
+  "date": "Draft · November 2026",
+  "pdf": "Docker-and-Compose-for-Application-Developers.pdf",
+  "mark": "OCI",
+  "themes": [
+    "Containers",
+    "Images",
+    "Compose",
+    "Operations",
+    "Cloud"
+  ],
+  "loop": [
+    "What you see",
+    "Under the hood",
+    "Lab",
+    "In Lumen",
+    "How it fails",
+    "Evidence"
+  ],
+  "promise": "By the end, you should be able to look at any containerized system and answer five questions: What is actually running, and where? What is inside each image, and how was it built? How do the services find and reach each other? Where does the data live, and what survives a restart? What evidence proves the whole stack comes back from scratch?",
+  "disclaimer": "This book is an educational engineering handbook. It is not a substitute for the Docker documentation, the Compose Specification, the Dockerfile reference, or the OCI specifications, which control wherever this book conflicts with them. Nothing in it is legal or compliance advice. Every example uses synthetic data.",
+  "draftNotice": "Draft: this chapter is still being reviewed. The official Docker documentation controls wherever it disagrees."
+}
